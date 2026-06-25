@@ -1,0 +1,21 @@
+{
+  "short_name": "StudyCard",
+  "name": "StudyCard Student Profiles",
+  "icons": [
+    {
+      "src": "https://img.icons8.com/fluency/192/000000/education.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://img.icons8.com/fluency/512/000000/education.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#0c0c1e",
+  "theme-color": "#0c0c1e",
+  "display": "standalone",
+  "orientation": "portrait"
+}

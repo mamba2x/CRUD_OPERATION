@@ -1,0 +1,15 @@
+{
+  "name": "studycard",
+  "version": "1.0.0",
+  "description": "StudyCard — Student Profile CRUD App (static site)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "localtunnel": "^2.0.2"
+  }
+}
