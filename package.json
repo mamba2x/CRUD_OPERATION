@@ -1,15 +1,14 @@
 {
-  "name": "crud_operation",
+  "name": "studycard",
   "version": "1.0.0",
-  "main": "app.js",
+  "description": "StudyCard — Student Profile CRUD App (static site)",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "localtunnel": "^2.0.2"
   }
