@@ -5,7 +5,14 @@
 // Data
 // ============================================================
 
-let students = JSON.parse(localStorage.getItem('studycard_students') || '[]');
+let students = [];
+if (typeof window !== 'undefined' && window.localStorage) {
+  try {
+    students = JSON.parse(window.localStorage.getItem('studycard_students') || '[]');
+  } catch (e) {
+    console.error("Failed to load students from localStorage:", e);
+  }
+}
 let curr     = null;
 let editing  = false;
 
@@ -14,7 +21,13 @@ let editing  = false;
 // ============================================================
 
 function save() {
-  localStorage.setItem('studycard_students', JSON.stringify(students));
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem('studycard_students', JSON.stringify(students));
+    } catch (e) {
+      console.error("Failed to save students to localStorage:", e);
+    }
+  }
 }
 
 function makeId() {
@@ -471,142 +484,137 @@ function getPhoto() {
 // Event listeners
 // ============================================================
 
-// Clock
-tickClock();
-setInterval(tickClock, 30000);
+if (typeof window !== 'undefined') {
+  // Clock
+  tickClock();
+  setInterval(tickClock, 30000);
 
-// Open form — header triggers
-grab('header-add').addEventListener('click', () => openForm('add'));
+  // Open form — header triggers
+  grab('header-add').addEventListener('click', () => openForm('add'));
 
-// Close form
-grab('close-form').addEventListener('click', closeForm);
-grab('form-overlay').addEventListener('click', e => {
-  if (e.target === grab('form-overlay')) closeForm();
-});
+  // Close form
+  grab('close-form').addEventListener('click', closeForm);
+  grab('form-overlay').addEventListener('click', e => {
+    if (e.target === grab('form-overlay')) closeForm();
+  });
 
-// File photo pick
-grab('photo-pick').addEventListener('change', e => {
-  let file = e.target.files[0];
-  if (!file) return;
-  let reader = new FileReader();
-  reader.onload = ev => {
+  // File photo pick
+  grab('photo-pick').addEventListener('change', e => {
+    let file = e.target.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = ev => {
+      let thumb = grab('photo-thumb');
+      thumb.src    = ev.target.result;
+      thumb.hidden = false;
+      let ph = grab('photo-ring').querySelector('.photo-placeholder');
+      if (ph) ph.style.display = 'none';
+      grab('photo-url').value = '';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // URL photo
+  grab('photo-url').addEventListener('input', e => {
+    let url = e.target.value.trim();
+    if (!url) { resetThumb(); return; }
     let thumb = grab('photo-thumb');
-    thumb.src    = ev.target.result;
+    thumb.src    = url;
     thumb.hidden = false;
     let ph = grab('photo-ring').querySelector('.photo-placeholder');
     if (ph) ph.style.display = 'none';
-    grab('photo-url').value = '';
-  };
-  reader.readAsDataURL(file);
-});
-
-// URL photo
-grab('photo-url').addEventListener('input', e => {
-  let url = e.target.value.trim();
-  if (!url) { resetThumb(); return; }
-  let thumb = grab('photo-thumb');
-  thumb.src    = url;
-  thumb.hidden = false;
-  let ph = grab('photo-ring').querySelector('.photo-placeholder');
-  if (ph) ph.style.display = 'none';
-});
-
-// Search
-grab('search-box').addEventListener('input', e => {
-  let q = e.target.value;
-  grab('clear-search').style.display = q ? '' : 'none';
-  render(q);
-});
-
-grab('clear-search').addEventListener('click', () => {
-  grab('search-box').value = '';
-  grab('clear-search').style.display = 'none';
-  render();
-});
-
-
-
-// Back button
-grab('back-home').addEventListener('click', () => {
-  go('pg-home');
-  curr = null;
-});
-
-// Edit from profile
-grab('edit-btn').addEventListener('click', () => {
-  if (!curr) return;
-  openForm('edit', curr);
-});
-
-// Delete from profile
-grab('delete-btn').addEventListener('click', () => {
-  if (!curr) return;
-  grab('del-overlay').hidden = false;
-});
-
-// Confirm delete
-grab('confirm-del').addEventListener('click', () => {
-  if (!curr) return;
-  let id = curr.id;
-  grab('del-overlay').hidden = true;
-  go('pg-home');
-  removeStudent(id);
-  curr = null;
-});
-
-// Cancel delete
-grab('cancel-del').addEventListener('click', () => {
-  grab('del-overlay').hidden = true;
-});
-
-grab('del-overlay').addEventListener('click', e => {
-  if (e.target === grab('del-overlay')) grab('del-overlay').hidden = true;
-});
-
-// Form submit
-grab('student-form').addEventListener('submit', e => {
-  e.preventDefault();
-  if (!validate()) return;
-
-  let data = {
-    name:   grab('f-name').value.trim(),
-    age:    +grab('f-age').value,
-    gender: grab('f-gender').value,
-    dept:   grab('f-dept').value.trim(),
-    level:  +grab('f-level').value,
-    gpa:    grab('f-gpa').value !== '' ? +grab('f-gpa').value : '',
-    email:  grab('f-email').value.trim(),
-    phone:  grab('f-phone').value.trim(),
-    photo:  getPhoto(),
-  };
-
-  if (editing && curr) {
-    updateStudent(curr.id, data);
-    curr = students.find(s => s.id === curr.id);
-    closeForm();
-    if (curr) openProfile(curr.id);
-  } else {
-    data.id        = makeId();
-    data.createdAt = Date.now();
-    addStudent(data);
-    closeForm();
-  }
-});
-
-// Clear error on input
-['f-name','f-age','f-dept','f-email'].forEach(fid => {
-  grab(fid).addEventListener('input', () => {
-    grab(fid).classList.remove('has-err');
-    let key = fid.replace('f-', '');
-    let err = grab('err-' + key);
-    if (err) err.textContent = '';
   });
-});
 
+  // Search
+  grab('search-box').addEventListener('input', e => {
+    let q = e.target.value;
+    grab('clear-search').style.display = q ? '' : 'none';
+    render(q);
+  });
 
+  grab('clear-search').addEventListener('click', () => {
+    grab('search-box').value = '';
+    grab('clear-search').style.display = 'none';
+    render();
+  });
 
-// ============================================================
-// Boot
-// ============================================================
+  // Back button
+  grab('back-home').addEventListener('click', () => {
+    go('pg-home');
+    curr = null;
+  });
 
-render();
+  // Edit from profile
+  grab('edit-btn').addEventListener('click', () => {
+    if (!curr) return;
+    openForm('edit', curr);
+  });
+
+  // Delete from profile
+  grab('delete-btn').addEventListener('click', () => {
+    if (!curr) return;
+    grab('del-overlay').hidden = false;
+  });
+
+  // Confirm delete
+  grab('confirm-del').addEventListener('click', () => {
+    if (!curr) return;
+    let id = curr.id;
+    grab('del-overlay').hidden = true;
+    go('pg-home');
+    removeStudent(id);
+    curr = null;
+  });
+
+  // Cancel delete
+  grab('cancel-del').addEventListener('click', () => {
+    grab('del-overlay').hidden = true;
+  });
+
+  grab('del-overlay').addEventListener('click', e => {
+    if (e.target === grab('del-overlay')) grab('del-overlay').hidden = true;
+  });
+
+  // Form submit
+  grab('student-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    let data = {
+      name:   grab('f-name').value.trim(),
+      age:    +grab('f-age').value,
+      gender: grab('f-gender').value,
+      dept:   grab('f-dept').value.trim(),
+      level:  +grab('f-level').value,
+      gpa:    grab('f-gpa').value !== '' ? +grab('f-gpa').value : '',
+      email:  grab('f-email').value.trim(),
+      phone:  grab('f-phone').value.trim(),
+      photo:  getPhoto(),
+    };
+
+    if (editing && curr) {
+      updateStudent(curr.id, data);
+      curr = students.find(s => s.id === curr.id);
+      closeForm();
+      if (curr) openProfile(curr.id);
+    } else {
+      data.id        = makeId();
+      data.createdAt = Date.now();
+      addStudent(data);
+      closeForm();
+    }
+  });
+
+  // Clear error on input
+  ['f-name','f-age','f-dept','f-email'].forEach(fid => {
+    grab(fid).addEventListener('input', () => {
+      grab(fid).classList.remove('has-err');
+      let key = fid.replace('f-', '');
+      let err = grab('err-' + key);
+      if (err) err.textContent = '';
+    });
+  });
+
+  // Boot
+  render();
+}

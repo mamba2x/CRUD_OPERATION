@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "description": "StudyCard — Student Profile CRUD App (static site)",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "build": "node build.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "devDependencies": {
+    "vite": "^8.1.0"
+  },
   "dependencies": {
     "localtunnel": "^2.0.2"
   }
