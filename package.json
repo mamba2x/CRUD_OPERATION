@@ -4,7 +4,8 @@
   "description": "StudyCard — Student Profile CRUD App (static site)",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "node build.js"
   },
   "keywords": [],
   "author": "",
